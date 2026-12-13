@@ -1,182 +1,70 @@
-# Juiz Online de Férias
+# Online Judge (Juiz Online)
 
-## Para acessar o Site acesse: https://juiz.gabrielssegatto.com.br/ 
+[🇧🇷 Português](#-português) · [🇺🇸 English](#-english)
 
-Um mini *online judge* inspirado em plataformas como **HackerRank**, **BeeCrowd** e **LeetCode**, desenvolvido como projeto de férias para praticar programação, arquitetura e boas práticas de desenvolvimento.
+**Live Demo:** [https://juiz.gabrielssegatto.com.br/](https://juiz.gabrielssegatto.com.br/)
 
-A plataforma permite que usuários criem contas, escolham problemas, enviem código e vejam o resultado da execução automaticamente.
-
----
-
-## 🚀 Tecnologias Utilizadas
-
-### **Backend**
-- Python 3
-- Flask 
-- Execução de código via `subprocess`
-- Docker (Dockerfile)
-
-### **Banco de Dados**
-- SQLAlchemy
-
-### **Frontend**
-- HTML + CSS + JavaScript
-- Bootstrap
+![Painel do usuário — Online Judge](docs/img/Tela_inicio.webp)
+![Tela de submissão de código — Online Judge](docs/img/submissao-codigo.webp)
 
 ---
 
-## 📁 Estrutura do Projeto
+## 🇧🇷 Português
 
+Plataforma web de avaliação automatizada de código inspirada em **HackerRank**, **Beecrowd** e **LeetCode**, desenvolvida em dupla com foco em arquitetura em camadas, execução isolada em contêineres e hospedagem própria.
+
+A plataforma permite cadastro/autenticação de usuários, criação e resolução de problemas, participação em torneios, ranking e correção automática em **5 linguagens** (**Python, C, C++, Java e C#**).
+
+### Arquitetura e Isolamento de Execução
+
+```mermaid
+flowchart LR
+  A["1. Navegador<br/>(Editor de código)"] --> B["2. Cloudflare Tunnel<br/>(cloudflared → 127.0.0.1)"]
+  B --> C["3. Aplicação Flask<br/>(Auth, Fila & Casos de Teste)"]
+  C --> D["4. Contêiner Docker Descartável<br/>(docker run --rm + timeout)"]
+  D --> E["5. Veredito<br/>(AC / WA / TLE / RE)"]
 ```
-JuizOnline
-├── README.md
-├── app
-│   ├── __init__.py
-│   ├── config.py
-│   ├── controller
-│   │   ├── __init__.py
-│   │   ├── admin_controller.py
-│   │   ├── auth_controller.py
-│   │   ├── contest_controller.py
-│   │   ├── problem_controller.py
-│   │   ├── ranking_controller.py
-│   │   ├── submission_controller.py
-│   │   └── test_case_controller.py
-│   ├── database.db
-│   ├── models
-│   │   ├── __init__.py
-│   │   ├── contest.py
-│   │   ├── problem.py
-│   │   ├── submission.py
-│   │   ├── test_case.py
-│   │   └── user.py
-│   ├── service
-│   │   ├── __init__.py
-│   │   ├── auth_service.py
-│   │   ├── contest_service.py
-│   │   ├── database.py
-│   │   ├── judge.py
-│   │   ├── problem_service.py
-│   │   ├── ranking_service.py
-│   │   ├── runner
-│   │   │   ├── c_runner.py
-│   │   │   ├── cpp_runner.py
-│   │   │   └── python_runner.py
-│   │   ├── submission_service.py
-│   │   └── test_case_service.py
-│   ├── static
-│   │   ├── css
-│   │   │   └── style.css
-│   │   └── js
-│   │       └── main.js
-│   ├── templates
-│   │   ├── add_problem.html
-│   │   ├── add_user.html
-│   │   ├── admin_dashboard.html
-│   │   ├── base.html
-│   │   ├── contest_detail.html
-│   │   ├── create_contest.html
-│   │   ├── create_problem.html
-│   │   ├── create_submission.html
-│   │   ├── create_test_case.html
-│   │   ├── home.html
-│   │   ├── list_contests.html
-│   │   ├── list_problem_submissions.html
-│   │   ├── list_problems.html
-│   │   ├── list_test_cases.html
-│   │   ├── list_user_submissions.html
-│   │   ├── login.html
-│   │   ├── problem.html
-│   │   ├── problem_detail.html
-│   │   ├── ranking.html
-│   │   ├── register.html
-│   │   ├── run_contest.html
-│   │   └── submission.html
-│   └── utils
-│       ├── decorators.py
-│       ├── sandbox.py
-│       └── test.py
-├── docker
-│   ├── c
-│   │   └── Dockerfile
-│   ├── c++
-│   │   └── Dockerfile
-│   ├── java
-│   │   └── Dockerfile
-│   └── python
-│       └── Dockerfile
-├── requirements.txt
-├── run.py
-└── tests
-    ├── test_auth.py
-    ├── test_problem.py
-    └── test_submission.py
 
-````
+- **Segurança no Runner:** cada submissão roda em um contêiner descartável (`docker run --rm`) com imagem dedicada por linguagem e limite de tempo, protegendo o servidor host.
+- **Publicação sem portas expostas:** a aplicação escuta apenas em `127.0.0.1` no servidor Debian e é publicada externamente via **Cloudflare Tunnel**.
 
----
+### Tecnologias Utilizadas
+- **Back-end:** Python 3, Flask, SQLAlchemy, execução isolada em Docker
+- **Front-end:** HTML5, CSS3, JavaScript, Bootstrap
+- **Infraestrutura:** Debian Linux, Docker, Cloudflare Tunnel
 
-## 🎯 Objetivo do Projeto
+### Como Rodar Localmente
 
-Criar um juiz online funcional ecompleto para demonstrar:
-
-- autenticação de usuários  
-- CRUD de problemas e submissões  
-- execução segura (com timeout) de código Python enviado pelo usuário  
-- comparação automática de output  
-- aplicação organizada em camadas (controllers, services, models)  
-- editor de código integrado no frontend  
-
----
-
-## 🔧 Como Rodar o Projeto
-
-### **1. Clonar o repositório**
 ```bash
-git clone https://github.com/seu-usuario/Juiz_online_ferias.git
+git clone https://github.com/Projeto-Juiz-Online/Juiz_online_ferias.git
 cd Juiz_online_ferias
-````
 
-### **2. Criar ambiente virtual**
-
-```bash
 python3 -m venv venv
-source venv/bin/activate       # Linux/Mac
-venv\Scripts\activate          # Windows
-```
+source venv/bin/activate       # Linux/macOS
+# venv\Scripts\activate        # Windows
 
-### **3. Instalar dependências**
-
-```bash
 pip install -r requirements.txt
-```
-
-### **4. Rodar**
-
-```bash
 flask run
 ```
 
-Acesse no navegador:
-
-```
-http://127.0.0.1:5000
-```
+Acesse `http://127.0.0.1:5000`. *(Para correção via contêineres, é necessário ter o Docker instalado e as imagens da pasta `docker/` construídas.)*
 
 ---
 
-## 🤝 Equipe
+## 🇺🇸 English
 
-Projeto desenvolvido durante as férias por:
+Self-hosted automated code evaluation platform inspired by **HackerRank** and **LeetCode**, built as a pair project focused on layered MVC architecture, containerized execution isolation, and self-hosted Linux deployment.
 
-* **[Gabriel Soares Segatto](https://github.com/GabrielSSegatto)**
-* **[Eduardo Jesus Dal Pizzol](https://github.com/Edupizzol)**
+- **Features:** user authentication, problem bank, tournaments, leaderboards, and automated grading across **5 languages** (**Python, C, C++, Java, and C#**).
+- **Execution Isolation:** untrusted user submissions run inside ephemeral per-language Docker containers (`docker run --rm`) with strict execution timeouts.
+- **Zero-Open-Port Hosting:** the Flask service binds strictly to `127.0.0.1` on a Debian home server and is exposed externally through **Cloudflare Tunnel**.
+
+### Stack
+`Python 3` · `Flask` · `SQLAlchemy` · `Docker` · `Bootstrap` · `Debian Linux` · `Cloudflare Tunnel`
 
 ---
 
-## 📜 Licença
+## Equipe / Authors
 
-Este projeto é livre para estudo, modificação e uso não comercial.
-
-```
-
+- **[Gabriel Soares Segatto](https://github.com/GabrielSSegatto)** — [Portfólio](https://www.gabrielssegatto.com.br/)
+- **[Eduardo Jesus Dal Pizzol](https://github.com/Edupizzol)**
