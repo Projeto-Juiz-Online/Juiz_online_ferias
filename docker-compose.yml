@@ -1,0 +1,28 @@
+services:
+  online-judge-web:
+    build: .
+    container_name: online_judge_flask
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./instance:/app/instance
+      - /tmp/juiz_runners:/tmp/juiz_runners
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    cpus: "1.0"
+    mem_limit: 512M
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:5000/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
